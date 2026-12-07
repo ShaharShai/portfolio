@@ -376,7 +376,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;margin-top:60px;color:var
     <h1 id="hTitle">איך למכור דירות לפני שיש מה לצלם</h1>
     <p class="sub"><b id="hSub">גם אם יש לכם רק תוכניות, ובלי יום צילום אחד.</b><br>צפו בשתי דקות וחצי: איך הדמיה סטטית הופכת לסרטון השקה שמוכר, ואיך זה עובד איתי.</p>
     <button class="vplayer" type="button" aria-label="נגנו את הסרטון">
-      <img src="assets/vsl-nadlan-thumb.jpg" alt="">
+      <img src="assets/vsl-nadlan-thumb2.jpg" alt="">
       <span class="vshade"></span>
       <span class="vplay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
       <span class="vlen">עם כתוביות · 2:26</span>
@@ -796,7 +796,7 @@ const lead=(qs.get('r')||'').replace(/[^\w\u0590-\u05FF -]/g,'').slice(0,30);
 const vp=document.querySelector('.vplayer');
 function playVsl(t){
   let v=vp.querySelector('video');
-  if(!v){v=document.createElement('video');v.src='assets/vsl-nadlan.mp4';v.poster='assets/vsl-nadlan-thumb.jpg';v.controls=true;v.playsInline=true;v.preload='auto';
+  if(!v){v=document.createElement('video');v.src='assets/vsl-nadlan.mp4';v.poster='assets/vsl-nadlan-thumb2.jpg';v.controls=true;v.playsInline=true;v.preload='auto';
     v.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#000';vp.querySelectorAll('span').forEach(e=>e.remove());vp.appendChild(v)}
   const go=()=>{if(t!=null)v.currentTime=t;v.play()};
   if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
