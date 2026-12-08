@@ -93,6 +93,12 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
 .vplay svg{width:38px;height:38px;fill:#1f1705;margin-left:5px}
 @keyframes pulse{50%{box-shadow:0 0 0 22px rgba(244,223,174,.08)}}
 .vlen{position:absolute;bottom:12px;left:24%;transform:translateX(-50%);background:rgba(0,0,0,.66);padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.vsound{display:none;position:absolute;left:24%;top:74%;transform:translate(-50%,-50%);align-items:center;gap:10px;background:rgba(244,223,174,.97);color:#1f1705;font-weight:800;font-size:clamp(15px,1.9vw,19px);padding:13px 22px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 0 0 10px rgba(244,223,174,.22);animation:pulse 2.2s infinite;z-index:2}
+.vsound svg{width:24px;height:24px;fill:#1f1705}
+.vplayer.preview .vsound{display:flex}.vplayer.preview .vplay,.vplayer.preview .vlen{display:none}
+.vplayer.preview .vshade{background:linear-gradient(to top,rgba(0,0,0,.35),transparent 45%)}
+@media(max-width:720px){.vsound{padding:10px 16px;gap:7px}.vsound svg{width:19px;height:19px}}
 .vlbl{position:absolute;top:12px;background:rgba(0,0,0,.66);padding:3px 11px;border-radius:999px;font-size:13.5px;font-weight:700}
 .vlbl.r{right:12px}.vlbl.l{left:12px}
 .chapters{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:940px;margin:14px auto 0}
@@ -380,6 +386,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;margin-top:60px;color:var
       <span class="vshade"></span>
       <span class="vplay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
       <span class="vlen">עם כתוביות · 2:26</span>
+      <span class="vsound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>לחצו לצפייה עם קול</span>
     </button>
     <ol class="chapters">
       <li data-t="0"><em>0:00</em>הבעיה</li><li data-t="34"><em>0:34</em>מי אני</li><li data-t="50.5"><em>0:50</em>88 Residences</li><li data-t="64.5"><em>1:04</em>4 שלבים</li><li data-t="82.9"><em>1:22</em>בכל שלב של הפרויקט</li><li data-t="115"><em>1:55</em>שיחת אפיון</li>
@@ -794,14 +801,25 @@ const lead=(qs.get('r')||'').replace(/[^\w\u0590-\u05FF -]/g,'').slice(0,30);
 
 // vsl player: poster button becomes the real video; chapters seek
 const vp=document.querySelector('.vplayer');
+function mkVsl(){
+  let v=vp.querySelector('video'); if(v) return v;
+  v=document.createElement('video');v.src='assets/vsl-nadlan.mp4';v.poster='assets/vsl-nadlan-thumb3.jpg';v.playsInline=true;v.setAttribute('playsinline','');
+  v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000';vp.insertBefore(v,vp.querySelector('.vshade'));return v;
+}
 function playVsl(t){
-  let v=vp.querySelector('video');
-  if(!v){v=document.createElement('video');v.src='assets/vsl-nadlan.mp4';v.poster='assets/vsl-nadlan-thumb3.jpg';v.controls=true;v.playsInline=true;v.preload='auto';
-    v.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#000';vp.querySelectorAll('span').forEach(e=>e.remove());vp.appendChild(v)}
-  const go=()=>{if(t!=null)v.currentTime=t;v.play()};
+  const v=mkVsl();vp.classList.remove('preview');vp.classList.add('full');
+  vp.querySelectorAll('span').forEach(e=>e.remove());
+  v.loop=false;v.muted=false;v.controls=true;v.preload='auto';
+  const go=()=>{v.currentTime=t||0;v.play().catch(()=>{})};
   if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
 }
-vp.addEventListener('click',()=>{if(!vp.querySelector('video'))playVsl(0)});
+// muted autoplay preview (captions are burned in); a tap restarts with sound
+const conn=navigator.connection||{};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!conn.saveData){
+  const v=mkVsl();v.muted=true;v.defaultMuted=true;v.loop=true;v.preload='auto';vp.classList.add('preview');
+  const p=v.play();if(p)p.catch(()=>{vp.classList.remove('preview')});
+}
+vp.addEventListener('click',()=>{if(!vp.classList.contains('full'))playVsl(0)});
 document.querySelectorAll('.chapters li').forEach(li=>{li.tabIndex=0;li.addEventListener('click',()=>{playVsl(+li.dataset.t);vp.scrollIntoView({behavior:'smooth',block:'center'})})});
 
 // whatsapp links
